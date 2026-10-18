@@ -96,6 +96,13 @@ class FirestoreMappersTest {
     }
 
     @Test
+    fun `lee rangeKm y descarta valores no positivos`() {
+        assertEquals(430, vehicleFrom("EV-001", mapOf("rangeKm" to 430L)).rangeKm)
+        assertNull(vehicleFrom("EV-001", mapOf("rangeKm" to 0L)).rangeKm)
+        assertNull(vehicleFrom("EV-001", emptyMap()).rangeKm)
+    }
+
+    @Test
     fun `la ficha tecnica cae en los datos de demo cuando Firestore no la trae`() {
         val vehicle = vehicleFrom("EV-01", emptyMap())
 

@@ -21,6 +21,11 @@ data class Vehicle(
      * El mapa omite esas unidades en vez de dibujarlas en (0,0), en medio del océano.
      */
     val location: GeoPoint? = null,
+    /**
+     * Autonomía con 100 % de carga, propia de cada modelo. `null` en documentos que no la traen;
+     * entonces se usa [KM_PER_BATTERY_PERCENT].
+     */
+    val rangeKm: Int? = null,
 
     // --- Ficha técnica: datos de demo mientras no existan en Firestore ---
     val brand: String = DemoVehicleData.BRAND,
@@ -64,9 +69,13 @@ data class Vehicle(
                 .joinToString(" ") { word -> word.replaceFirstChar(Char::uppercaseChar) }
         }
 
-    /** Autonomía estimada: 100 % de batería ≈ 292 km. */
+    /** Kilómetros por cada 1 % de batería: los del modelo si vienen, si no 100 % ≈ 292 km. */
+    private val kmPerBatteryPercent: Double
+        get() = rangeKm?.let { it / 100.0 } ?: KM_PER_BATTERY_PERCENT
+
+    /** Autonomía estimada con la batería actual. */
     val remainingRangeKm: Int
-        get() = (battery * KM_PER_BATTERY_PERCENT).toInt()
+        get() = (battery * kmPerBatteryPercent).toInt()
 
     /**
      * Kilómetros que quedan antes de tocar la reserva, o sea hasta dónde se puede llegar
@@ -76,7 +85,7 @@ data class Vehicle(
      * decía "68 km" al lado de "Autonomía Restante: 248 km".
      */
     val nextRechargeKm: Int
-        get() = ((battery - RESERVE_BATTERY_PERCENT).coerceAtLeast(0) * KM_PER_BATTERY_PERCENT).toInt()
+        get() = ((battery - RESERVE_BATTERY_PERCENT).coerceAtLeast(0) * kmPerBatteryPercent).toInt()
 
     companion object {
         const val KM_PER_BATTERY_PERCENT = 2.92

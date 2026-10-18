@@ -28,6 +28,7 @@ fun vehicleFrom(id: String, data: Map<String, Any?>): Vehicle {
         battery = data.number("battery", "batteryLevel")?.toInt()?.coerceIn(0, 100) ?: demo.battery,
         status = data.string("status") ?: demo.status,
         location = data.location(),
+        rangeKm = data.number("rangeKm")?.toInt()?.takeIf { it > 0 },
         brand = data.string("brand") ?: demo.brand,
         model = data.string("model") ?: demo.model,
         year = data.string("year") ?: demo.year,

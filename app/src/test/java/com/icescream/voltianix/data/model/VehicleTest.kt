@@ -31,6 +31,14 @@ class VehicleTest {
     }
 
     @Test
+    fun `con rangeKm la autonomia usa la del modelo`() {
+        // Tesla Model 3 con 430 km de autonomía al 88 %: 378.4 km; reserva: (88 - 20) * 4.3 = 292.4 km.
+        val vehicle = Vehicle(battery = 88, rangeKm = 430)
+        assertEquals(378, vehicle.remainingRangeKm)
+        assertEquals(292, vehicle.nextRechargeKm)
+    }
+
+    @Test
     fun `debajo de la reserva ya no quedan kilometros que recomendar`() {
         assertEquals(0, Vehicle(battery = 10).nextRechargeKm)
         assertEquals(0, Vehicle(battery = 20).nextRechargeKm)
